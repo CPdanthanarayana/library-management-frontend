@@ -5,6 +5,7 @@ import BookForm from "../components/BookForm";
 export default function BooksPage() {
   const [books, setBooks] = useState<any[]>([]);
   const [editingBook, setEditingBook] = useState<any | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Load books from backend
   const loadBooks = async () => {
@@ -56,6 +57,15 @@ export default function BooksPage() {
     window.location.href = "/";
   };
 
+  // Filter books based on search query
+  const filteredBooks = books.filter(
+    (b) =>
+      b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      b.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (b.description &&
+        b.description.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 p-8">
       <div className="max-w-5xl mx-auto space-y-8">
@@ -77,8 +87,21 @@ export default function BooksPage() {
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <h2 className="text-xl font-semibold text-slate-900">Book List</h2>
-            <span className="text-sm text-slate-500">{books.length} items</span>
+            <span className="text-sm text-slate-500">
+              {filteredBooks.length} items
+            </span>
           </div>
+
+          <div className="px-6 py-3 border-b border-slate-200">
+            <input
+              type="text"
+              placeholder="Search by title, author, or description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-slate-500 focus:ring-2 focus:ring-slate-100 outline-none"
+            />
+          </div>
+
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left text-slate-700">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
@@ -96,7 +119,7 @@ export default function BooksPage() {
                 </tr>
               </thead>
               <tbody>
-                {books.map((b, idx) => (
+                {filteredBooks.map((b, idx) => (
                   <tr
                     key={b.id}
                     className={idx % 2 === 0 ? "bg-white" : "bg-slate-50"}
@@ -116,7 +139,7 @@ export default function BooksPage() {
                           onClick={() => handleEdit(b)}
                           className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400 hover:text-slate-900 transition justify-center"
                         >
-                          Edit 
+                          Edit
                         </button>
                         <button
                           onClick={() => handleDelete(b.id)}
